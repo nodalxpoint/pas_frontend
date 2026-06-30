@@ -1,0 +1,161 @@
+"use client";
+
+import React, { useEffect, useState, useRef } from "react";
+import { useParams, useRouter } from "next/navigation";
+import gsap from "gsap";
+import { ArrowLeft, ShieldX, Loader2 } from "lucide-react";
+import { requestAPI, IMAGE_BASE_URL } from "@/src/lib/api-client";
+
+interface CancelledOrderItem {
+  id: number;
+  productId: number;
+  quantity: number;
+  price: number;
+  productName: string;
+  imageUrl?: string;
+  size?: string;
+}
+
+interface CancelledOrderResponse {
+  id: number;
+  name: string;
+  email: string;
+  address: string;
+  status: string;
+  phone: number | null;
+  createdAt: string;
+  items: CancelledOrderItem[];
+  payment?: { amount: number; paymentstatus: string } | null;
+}
+
+export default function CancelledOrderDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const id = params?.id ? Number(params.id) : null;
+
+  const [order, setOrder] = useState<CancelledOrderResponse | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!id) return;
+    const token = localStorage.getItem("admin_token") || "";
+
+    requestAPI<CancelledOrderResponse>(`/admin/order/${id}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+    .then(res => {
+      setOrder(res);
+      setLoading(false);
+    })
+    .catch(() => setLoading(false));
+  }, [id]);
+
+  useEffect(() => {
+    if (loading || !order) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(".animate-detail-node",
+        { y: 30, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.8, ease: "power4.out", stagger: 0.05 }
+      );
+    }, containerRef);
+    return () => ctx.revert();
+  }, [loading, order]);
+
+  if (loading) return <div className="min-h-screen bg-[#060606] flex items-center justify-center text-[#D4AF37]"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+  if (!order) return <div className="min-h-screen bg-[#060606] text-center p-12 text-[#666666]">RECORD INVARIANT CORRUPTED</div>;
+
+  const subtotal = order.items?.reduce((sum: number, item: CancelledOrderItem) => sum + (item.price * item.quantity), 0) || 0;
+  const aggregateTotal = order.payment?.amount || subtotal;
+
+  // Short dynamic layout for non-operational / broken requests mapping
+  const staticTimelineSteps = [
+    { label: "Order Placed Matrix", done: true, active: false },
+    { label: "Pipeline Terminated", done: false, active: true }
+  ];
+
+  return (
+    <div ref={containerRef} className="min-h-screen bg-[#060606] text-[#F8F6F2] p-6 md:p-12">
+      
+      <button onClick={() => router.back()} className="animate-detail-node group mb-10 flex items-center gap-3 font-body text-[10px] font-semibold uppercase tracking-widest text-[#666666] hover:text-[#D4AF37] transition-colors">
+        <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
+        <span>Return to Exception Grid</span>
+      </button>
+
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16 items-start">
+        
+        {/* LEFT VIEW SHEET MODULE */}
+        <div className="lg:col-span-8 space-y-6">
+          <div className="animate-detail-node bg-[#0D0D0D] border border-white/[0.04] p-8">
+            <span className="font-body text-[9px] uppercase tracking-widest text-red-400/80">Wiped Allocation Matrix</span>
+            <h2 className="mt-2 font-display text-xl font-bold tracking-tight mb-8">Node #PAS-{order.id} Log</h2>
+
+            {/* Micro Exception Timeline indicators layout */}
+            <div className="grid grid-cols-2 gap-4 mb-8 pt-4 border-t border-white/[0.02]">
+              {staticTimelineSteps.map((step, i) => (
+                <div key={i} className="p-4 bg-[#141414]/30 border border-white/[0.03] text-center flex flex-col items-center">
+                  <div className={`h-2 w-2 rounded-full mb-3 ${step.active ? "bg-red-500 shadow-lg shadow-red-500/40" : "bg-[#222222]"}`} />
+                  <span className={`font-display text-[10px] uppercase tracking-wider ${step.active ? "text-red-400 font-bold" : "text-[#555555]"}`}>{step.label}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs font-body border-b border-white/[0.04] pb-6 mb-6">
+              <div>
+                <p className="text-[#5C5C5C] uppercase tracking-wider mb-2">Customer Profile Reference</p>
+                <p className="text-[#E8E8E8] font-semibold text-sm">{order.name}</p>
+                <p className="text-[#666666] mt-0.5">{order.email}</p>
+                <p className="text-[#666666]">{order.phone || "No Contact Key Provided"}</p>
+              </div>
+              <div>
+                <p className="text-[#5C5C5C] uppercase tracking-wider mb-2">Logistical Target Destination</p>
+                <p className="text-[#B0B0B0] leading-relaxed font-light">{order.address}</p>
+              </div>
+            </div>
+
+            <h3 className="font-display text-[11px] font-bold uppercase tracking-widest text-[#5C5C5C] mb-4">Wiped Allocation Components</h3>
+            <div className="space-y-4">
+              {order.items?.map((item) => (
+                <div key={item.id} className="flex justify-between items-center p-4 bg-[#141414]/20 border border-white/[0.02]">
+                  <div className="flex gap-4 items-center">
+                    <div className="h-10 w-12 bg-black border border-white/[0.04] overflow-hidden">
+                      <img src={item.imageUrl ? `${IMAGE_BASE_URL}${item.imageUrl}` : "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&q=80&w=100"} className="h-full w-full object-cover filter brightness-[0.4] grayscale" />
+                    </div>
+                    <div>
+                      <p className="font-display text-xs font-bold text-[#666666] line-through">{item.productName}</p>
+                      <p className="font-body text-[9px] text-[#444444] uppercase tracking-wider mt-0.5">Dimension Profile: <span className="font-mono text-[#555555]">{item.size || "Standard"}</span></p>
+                    </div>
+                  </div>
+                  <span className="font-mono text-xs text-[#555555] line-through">{item.quantity} x £{item.price.toLocaleString("en-GB")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT VALUATION SUMMARY CARD */}
+        <div className="lg:col-span-4 animate-detail-node bg-[#0D0D0D] border border-white/[0.04] p-8 space-y-6">
+          <h3 className="font-display text-[11px] font-bold uppercase tracking-[0.25em] text-[#F8F6F2]/40">Financial Accounting</h3>
+          
+          <div className="space-y-4 text-xs font-body border-b border-white/[0.04] pb-6">
+            <div className="flex justify-between">
+              <span className="text-[#666666]">Net Elements Evaluated</span>
+              <span className="font-mono text-[#555555] line-through">£{subtotal.toLocaleString("en-GB")}</span>
+            </div>
+            <div className="flex justify-between items-baseline pt-2 border-t border-white/[0.02]">
+              <span className="font-display text-[10px] font-bold uppercase tracking-wider text-red-400">Voided Aggregate Total</span>
+              <span className="font-display text-xl font-bold text-red-500 font-mono">£{aggregateTotal.toLocaleString("en-GB")}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 text-[#4A4A4A]">
+            <ShieldX className="h-4 w-4 text-red-500/60" />
+            <span className="font-body text-[9px] uppercase tracking-wider">Transaction Void &bull; Allocation Wiped</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  );
+}
