@@ -44,6 +44,9 @@ export async function requestAPI<T = any>(
   const config: RequestInit = {
     ...options,
     headers,
+    // IMPORTANT: Next.js fetch() caches GET requests by default.
+    // Without this, cart/product data can go stale after add/update/delete.
+    cache: "no-store",
   };
 
   const response = await fetch(`${API_URL}${endpoint}`, config);

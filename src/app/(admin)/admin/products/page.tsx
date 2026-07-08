@@ -2,11 +2,10 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import gsap from "gsap";
-import { Plus, Loader2 } from "lucide-react";
+import { Plus, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { requestAPI } from "@/src/lib/api-client";
 import { Product, ProductVariant, Category } from "@/src/types/product";
 
-// Modular Sub-components Imports
 import ProductFilters from "./components/ProductFilters";
 import ProductTable from "./components/ProductTable";
 import ProductFormModal from "./components/ProductFormModal";
@@ -22,8 +21,12 @@ export default function AdminProductsPage() {
   const [expandedProductId, setExpandedProductId] = useState<number | null>(null);
 
   const [filters, setFilters] = useState({ searchQuery: "", filterCategory: "", filterTrending: "", filterStatus: "" });
+  
+  // Pagination States
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [pageSize] = useState<number>(10);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const [totalElements, setTotalElements] = useState<number>(0);
 
   const [showFormModal, setShowFormModal] = useState<boolean>(false);
   const [showDetailModal, setShowDetailsModal] = useState<boolean>(false);
@@ -49,6 +52,8 @@ export default function AdminProductsPage() {
         headers: { Authorization: `Bearer ${localStorage.getItem("admin_token")}` }
       });
       setProducts(res.content || []);
+      setTotalPages(res.totalPages || 1);
+      setTotalElements(res.totalElements || 0);
     } catch (err) {
       console.error(err);
     } finally {
@@ -56,14 +61,32 @@ export default function AdminProductsPage() {
     }
   };
 
-  useEffect(() => { loadSystemProducts(); }, [currentPage, filters.filterCategory, filters.filterTrending]);
+  useEffect(() => { 
+    loadSystemProducts(); 
+  }, [currentPage, filters.filterCategory, filters.filterTrending, filters.searchQuery]);
 
   useEffect(() => {
     requestAPI<Category[]>("/categories/getAllCategories").then((res: Category[]) => setCategories(Array.isArray(res) ? res : []));
   }, []);
 
+  // GSAP Animation
+  useEffect(() => {
+    if (!loading && containerRef.current) {
+      gsap.fromTo(
+        ".animate-prod-node",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: "power3.out" }
+      );
+    }
+  }, [loading]);
+
   const handleProductCommittal = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validation
+    if (formVariants.length === 0) return alert("Kam se kam ek dimension variant hona chahiye.");
+    if (formVariants.some(v => !v.size || v.price <= 0)) return alert("Variant size aur price proper enter karo.");
+
     try {
       setActionLoading(true);
       const isEdit = !!editingProduct;
@@ -101,16 +124,23 @@ export default function AdminProductsPage() {
       setShowFormModal(false);
       loadSystemProducts();
     } catch (err) {
-      alert("Error processing transaction logs.");
+      alert("Transaction Error: Backend se connect nahi ho paya.");
     } finally {
       setActionLoading(false);
     }
   };
 
   const executeAssetRemoval = async (id: number, name: string) => {
-    if (!confirm(`Wipe component node "${name}"?`)) return;
-    await requestAPI(`/admin/deleteproduct/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${localStorage.getItem("admin_token")}` }}, true);
-    loadSystemProducts();
+    if (!confirm(`Are you sure you want to delete "${name}"?`)) return;
+    try {
+      await requestAPI(`/admin/deleteproduct/${id}`, { 
+        method: "DELETE", 
+        headers: { Authorization: `Bearer ${localStorage.getItem("admin_token")}` }
+      }, true);
+      loadSystemProducts();
+    } catch (error) {
+      alert("Failed to delete product.");
+    }
   };
 
   if (loading) return <div className="min-h-screen bg-[#060606] flex items-center justify-center text-[#D4AF37]"><Loader2 className="h-6 w-6 animate-spin" /></div>;
@@ -126,14 +156,14 @@ export default function AdminProductsPage() {
           onClick={() => { 
             setEditingProduct(null); 
             setFormData({ name: "", description: "", categoryId: categories[0]?.id || 0, trending: "N", isActive: true }); 
-            setFormVariants([{ size: "", price: 0, stock: 10 } as ProductVariant]); 
+            setFormVariants([{ size: "", price: 0, stock: 10 } as unknown as ProductVariant]); 
             setSelectedFiles([]); 
             setSelectedFilesPreviews([]); 
             setDeleteImageIds([]); 
             setLocalImages([]); 
             setShowFormModal(true); 
           }} 
-          className="bg-[#D4AF37] text-[#0B0B0B] px-5 py-3 text-[10px] font-bold uppercase tracking-widest flex items-center gap-2"
+          className="bg-[#D4AF37] hover:bg-[#EAD07B] transition-colors text-[#0B0B0B] px-5 py-3 text-[10px] font-bold uppercase tracking-widest flex items-center gap-2"
         >
           <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
           <span>Register New Component</span>
@@ -160,6 +190,32 @@ export default function AdminProductsPage() {
           }} 
           onDelete={executeAssetRemoval} 
         />
+
+        {/* Enhanced Pagination Controls */}
+        <div className="flex justify-between items-center mt-6 pt-6 border-t border-white/[0.04] font-body">
+          <span className="text-[10px] text-[#555] uppercase tracking-wider">
+            Showing {products.length} of {totalElements} Assets
+          </span>
+          <div className="flex items-center gap-2">
+            <button 
+              disabled={currentPage === 1} 
+              onClick={() => setCurrentPage(p => p - 1)}
+              className="p-2 border border-white/[0.06] text-[#888] hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <span className="text-xs text-[#D4AF37] px-4 font-mono">
+              {currentPage} / {totalPages}
+            </span>
+            <button 
+              disabled={currentPage === totalPages || totalPages === 0} 
+              onClick={() => setCurrentPage(p => p + 1)}
+              className="p-2 border border-white/[0.06] text-[#888] hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
       </div>
 
       <ProductFormModal 
@@ -184,7 +240,16 @@ export default function AdminProductsPage() {
             r.onload = () => r.result && setSelectedFilesPreviews((prev: string[]) => [...prev, r.result as string]); 
             r.readAsDataURL(f); 
           }); 
-        }} 
+        }}
+        // Passed additional prop for manual drag & drop hook inside modal
+        onDropFiles={(files: File[]) => {
+          setSelectedFiles((prev: File[]) => [...prev, ...files]); 
+          files.forEach((f: File) => { 
+            const r = new FileReader(); 
+            r.onload = () => r.result && setSelectedFilesPreviews((prev: string[]) => [...prev, r.result as string]); 
+            r.readAsDataURL(f); 
+          }); 
+        }}
         setSelectedFiles={setSelectedFiles} 
         setSelectedFilesPreviews={setSelectedFilesPreviews} 
         onSubmit={handleProductCommittal} 

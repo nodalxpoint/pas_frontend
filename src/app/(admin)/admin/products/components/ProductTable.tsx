@@ -17,6 +17,14 @@ interface ProductTableProps {
 export default function ProductTable({
   products, expandedProductId, setExpandedProductId, onViewDetails, onEdit, onDelete
 }: ProductTableProps) {
+  
+  // URL breaking se bachne ke liye safe image resolver
+  const resolveImageUrl = (url: string | undefined | null) => {
+    if (!url) return "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&q=80&w=150";
+    if (url.startsWith("http://") || url.startsWith("https://")) return url;
+    return `${IMAGE_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+  };
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-left text-xs font-body">
@@ -36,16 +44,25 @@ export default function ProductTable({
             const minPrice = p.variants?.length ? Math.min(...p.variants.map(v => v.price)) : 0;
             const maxPrice = p.variants?.length ? Math.max(...p.variants.map(v => v.price)) : 0;
 
+            // Safe URL resolver function use kiya yha par
             const primaryImg = p.productImages?.length
-              ? `${IMAGE_BASE_URL}${p.productImages[0].imageUrl}`
+              ? resolveImageUrl(p.productImages[0].imageUrl)
               : "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&q=80&w=150";
 
             return (
               <React.Fragment key={p.id}>
                 <tr className="hover:bg-white/[0.005] transition-colors group cursor-pointer" onClick={() => setExpandedProductId(isExpanded ? null : p.id)}>
                   <td className="py-5 flex items-center gap-4">
-                    <div className="h-10 w-14 bg-[#141414] border border-white/[0.04] overflow-hidden">
-                      <img src={primaryImg} alt={p.name} className="h-full w-full object-cover filter brightness-[0.7]" />
+                    <div className="h-10 w-14 bg-[#141414] border border-white/[0.04] overflow-hidden relative">
+                      <img 
+                        src={primaryImg} 
+                        alt={p.name} 
+                        className="h-full w-full object-cover filter brightness-[0.7]" 
+                        onError={(e) => {
+                          // Agar URL format ke baad bhi koi specific asset load na ho sake toh handle fallback
+                          (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&q=80&w=150";
+                        }}
+                      />
                     </div>
                     <div>
                       <p className="text-[#E8E8E8] font-semibold tracking-wide">{p.name}</p>

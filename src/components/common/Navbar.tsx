@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
+import { ShoppingBag } from "lucide-react";
+import { useCart } from "@/src/context/CartContext";
 
 const NAV_LINKS = [
   { label: "Home",     href: "/" },
@@ -13,12 +15,9 @@ const NAV_LINKS = [
   { label: "Contact",  href: "/contact" },
 ];
 
-interface NavbarProps {
-  cartCount?: number;
-}
-
-export default function Navbar({ cartCount = 0 }: NavbarProps) {
+export default function Navbar() {
   const pathname = usePathname();
+  const { totalCount, openDrawer } = useCart();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -167,9 +166,20 @@ export default function Navbar({ cartCount = 0 }: NavbarProps) {
             </Link>
           </div>
 
-          {/* RIGHT SIDE: Structural Symmetry Counter Balance Placeholder Space */}
-          <div className="flex flex-1 justify-end opacity-0 pointer-events-none" aria-hidden="true">
-            <span className="w-6 h-px" />
+          {/* RIGHT SIDE: Cart Icon with live item-count badge */}
+          <div className="z-[100] flex flex-1 items-center justify-end">
+            <button
+              onClick={openDrawer}
+              aria-label="Open cart"
+              className="group relative flex h-10 w-10 items-center justify-center focus-visible:outline-none"
+            >
+              <ShoppingBag className="h-5 w-5 text-[#F8F6F2] transition-colors duration-300 group-hover:text-[#D4AF37]" />
+              {totalCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#D4AF37] font-mono text-[9px] font-bold text-[#0B0B0B]">
+                  {totalCount}
+                </span>
+              )}
+            </button>
           </div>
         </nav>
       </header>

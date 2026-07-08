@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { X, Plus, Loader2 } from "lucide-react";
 import { Product, ProductVariant, Category } from "@/src/types/product";
+import { IMAGE_BASE_URL } from "@/src/lib/api-client";
 
 interface ProductFormModalProps {
   show: boolean;
@@ -18,6 +19,7 @@ interface ProductFormModalProps {
   deleteImageIds: number[];
   toggleDeleteImageId: (id: number) => void;
   handleFileAttachment: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onDropFiles: (files: File[]) => void;
   setSelectedFiles: (val: any) => void;
   setSelectedFilesPreviews: (val: any) => void;
   onSubmit: (e: React.FormEvent) => void;
@@ -27,27 +29,45 @@ interface ProductFormModalProps {
 export default function ProductFormModal({
   show, actionLoading, categories, editingProduct, formData, setFormData,
   formVariants, setFormVariants, selectedFilesPreviews, localImages, deleteImageIds,
-  toggleDeleteImageId, handleFileAttachment, setSelectedFiles, setSelectedFilesPreviews, onSubmit, onClose
+  toggleDeleteImageId, handleFileAttachment, onDropFiles, setSelectedFiles, setSelectedFilesPreviews, onSubmit, onClose
 }: ProductFormModalProps) {
   
+  const [isDragging, setIsDragging] = useState(false);
+
   if (!show) return null;
 
   const addVariantNode = () => {
-    const newVariant = { size: "", price: 0, stock: 10 } as ProductVariant;
+    const newVariant = { size: "", price: 0, stock: 10 } as unknown as ProductVariant;
     setFormVariants([...formVariants, newVariant]);
   };
 
   const resolveImageUrl = (url: string | undefined | null) => {
     if (!url) return "";
-    if (url.startsWith("http://") || url.startsWith("https://")) {
-      return url;
+    if (url.startsWith("http://") || url.startsWith("https://")) return url;
+    return `${IMAGE_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith("image/"));
+      onDropFiles(files);
     }
-    const baseUrl = process.env.NEXT_PUBLIC_IMAGE_BASE_URL || 'http://localhost:8081';
-    return `${baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4">
       <div className="bg-[#0D0D0D] border border-white/[0.08] w-full max-w-2xl p-8 shadow-2xl relative my-auto max-h-[88vh] overflow-y-auto custom-scrollbar">
         <button type="button" onClick={onClose} className="absolute top-6 right-6 text-[#444444] hover:text-white transition-colors">
           <X className="h-4 w-4" />
@@ -83,12 +103,17 @@ export default function ProductFormModal({
             </div>
           </div>
 
-          {/* Media Dropzone */}
+          {/* Media Dropzone with Drag and Drop Logic */}
           <div>
             <label className="block font-body text-[9px] uppercase tracking-widest text-[#5C5C5C] mb-3">Hardware Visual Asset Media Dropzone</label>
-            <div className="border border-dashed border-white/[0.08] bg-[#141414]/30 hover:bg-[#141414]/60 p-6 text-center cursor-pointer relative group">
+            <div 
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              className={`border border-dashed transition-colors duration-300 p-6 text-center cursor-pointer relative group ${isDragging ? 'border-[#D4AF37] bg-[#D4AF37]/10' : 'border-white/[0.08] bg-[#141414]/30 hover:bg-[#141414]/60'}`}
+            >
               <input type="file" multiple accept="image/*" onChange={handleFileAttachment} className="absolute inset-0 opacity-0 cursor-pointer h-full w-full z-20" />
-              <Plus className="h-5 w-5 text-[#D4AF37] mx-auto mb-2" />
+              <Plus className={`h-5 w-5 mx-auto mb-2 transition-colors ${isDragging ? 'text-white' : 'text-[#D4AF37]'}`} />
               <p className="font-body text-[11px] text-[#555555]">Click or drop media boundaries assets stream binaries</p>
             </div>
 
@@ -101,14 +126,14 @@ export default function ProductFormModal({
                       <img 
                         src={resolveImageUrl(img.imageUrl)} 
                         alt="Product Node Asset"
-                        className={`h-full w-full object-cover transition-opacity duration-300 ${isDeleted ? "opacity-20 brightness-50 grayscale" : "opacity-70 brightness-90"}`} 
+                        className={`h-full w-full object-cover transition-all duration-300 ${isDeleted ? "opacity-20 brightness-50 grayscale" : "opacity-70 brightness-90 hover:opacity-100"}`} 
                       />
                       <button 
                         type="button" 
                         onClick={() => toggleDeleteImageId(img.id)} 
-                        className={`absolute top-1 right-1 z-30 bg-black/60 p-1 text-white transition-colors ${isDeleted ? "text-red-500" : "hover:text-red-400"}`}
+                        className={`absolute top-1 right-1 z-30 bg-black/80 p-1 text-white transition-colors ${isDeleted ? "text-red-500" : "hover:text-red-400"}`}
                       >
-                        <X className="h-2.5 w-2.5" />
+                        <X className="h-3 w-3" />
                       </button>
                     </div>
                   );
@@ -122,9 +147,9 @@ export default function ProductFormModal({
                         setSelectedFiles((prev: any[]) => prev.filter((_, i) => i !== idx));
                         setSelectedFilesPreviews((prev: any[]) => prev.filter((_, i) => i !== idx));
                       }} 
-                      className="absolute top-1 right-1 z-30 bg-black/60 p-1 text-white hover:text-red-400"
+                      className="absolute top-1 right-1 z-30 bg-black/80 p-1 text-white hover:text-red-400"
                     >
-                      <X className="h-2.5 w-2.5" />
+                      <X className="h-3 w-3" />
                     </button>
                   </div>
                 ))}
@@ -144,9 +169,9 @@ export default function ProductFormModal({
             <div className="space-y-3 max-h-40 overflow-y-auto custom-scrollbar pr-1">
               {formVariants.map((v, i) => (
                 <div key={i} className="flex gap-4 items-center bg-[#141414] border border-white/[0.04] p-3">
-                  <input required type="text" placeholder="Dimension profile spec" value={v.size} onChange={(e) => setFormVariants(formVariants.map((cell, idx) => idx === i ? { ...cell, size: e.target.value } : cell))} className="flex-1 bg-[#0D0D0D] border border-white/[0.06] h-9 px-3 text-xs text-white outline-none" />
-                  <input required type="number" placeholder="Price (£)" value={v.price || ""} onChange={(e) => setFormVariants(formVariants.map((cell, idx) => idx === i ? { ...cell, price: Number(e.target.value) } : cell))} className="w-24 bg-[#0D0D0D] border border-white/[0.06] h-9 px-3 text-xs text-white outline-none font-mono" />
-                  <input required type="number" placeholder="Stock" value={v.stock || ""} onChange={(e) => setFormVariants(formVariants.map((cell, idx) => idx === i ? { ...cell, stock: Number(e.target.value) } : cell))} className="w-24 bg-[#0D0D0D] border border-white/[0.06] h-9 px-3 text-xs text-white outline-none font-mono" />
+                  <input required type="text" placeholder="Dimension profile spec" value={v.size} onChange={(e) => setFormVariants(formVariants.map((cell, idx) => idx === i ? { ...cell, size: e.target.value } : cell))} className="flex-1 bg-[#0D0D0D] border border-white/[0.06] focus:border-[#D4AF37]/50 h-9 px-3 text-xs text-white outline-none" />
+                  <input required type="number" placeholder="Price (£)" value={v.price || ""} onChange={(e) => setFormVariants(formVariants.map((cell, idx) => idx === i ? { ...cell, price: Number(e.target.value) } : cell))} className="w-24 bg-[#0D0D0D] border border-white/[0.06] focus:border-[#D4AF37]/50 h-9 px-3 text-xs text-white outline-none font-mono" />
+                  <input required type="number" placeholder="Stock" value={v.stock === 0 ? 0 : v.stock || ""} onChange={(e) => setFormVariants(formVariants.map((cell, idx) => idx === i ? { ...cell, stock: Number(e.target.value) } : cell))} className="w-24 bg-[#0D0D0D] border border-white/[0.06] focus:border-[#D4AF37]/50 h-9 px-3 text-xs text-white outline-none font-mono" />
                   {formVariants.length > 1 && (
                     <button type="button" onClick={() => setFormVariants(formVariants.filter((_, idx) => idx !== i))} className="text-[#444444] hover:text-red-500 transition-colors p-1"><X className="h-4 w-4" /></button>
                   )}

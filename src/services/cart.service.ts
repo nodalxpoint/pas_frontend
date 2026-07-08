@@ -1,54 +1,152 @@
-// src/lib/services/cart.service.ts
-import { requestAPI, getOrCreateGuestId } from '../lib/api-client';
-import { CartItem } from '@/src/types/product';
+import { requestAPI } from "@/src/lib/api-client";
 
-export const cartService = {
-  // 1. Fetch live operations state
-  fetchCart: (): Promise<CartItem[]> => {
-    const guestId = getOrCreateGuestId();
-    return requestAPI<CartItem[]>(`/cart/${guestId}`);
-  },
+export interface CartItem {
+  cartItemId: number;
+  productId: number;
+  variantId: number;
+  productName: string;
+  imageUrl: string;
+  size: string;
+  quantity: number;
+  stockAvailable: number;
+  currentPrice: number;
+}
 
-  // 2. Add dynamic service configuration asset
-  addItem: (variantId: number, quantity: number = 1): Promise<string> => {
-    const payload = {
-      guestId: getOrCreateGuestId(),
-      quantity: String(quantity),
-      variantId: String(variantId)
+type Listener = (items: CartItem[]) => void;
+
+class CartService {
+  private items: CartItem[] = [];
+  private listeners: Listener[] = [];
+  private pendingCalls = new Map<number, boolean>();
+
+  // Subscribe to cart changes (like BehaviorSubject)
+  subscribe(listener: Listener) {
+    this.listeners.push(listener);
+    listener(this.items);
+    return () => {
+      this.listeners = this.listeners.filter((l) => l !== listener);
     };
-    return requestAPI<string>('/cart/addcart', {
-      method: 'POST',
-      body: JSON.stringify(payload)
-    }, true);
-  },
-
-  // 3. Increment operation allocation
-  incrementItem: (cartItemId: number): Promise<string> => {
-    return requestAPI<string>(`/cart/item/${cartItemId}/increase`, {
-      method: 'PUT'
-    }, true);
-  },
-
-  // 4. Decrement configuration count
-  decrementItem: (cartItemId: number): Promise<string> => {
-    return requestAPI<string>(`/cart/item/${cartItemId}/decrease`, {
-      method: 'PUT'
-    }, true);
-  },
-
-  // 5. Explicit clear removal
-  removeItem: (cartItemId: number): Promise<any> => {
-    const guestId = getOrCreateGuestId();
-    return requestAPI(`/cart/${guestId}/${cartItemId}`, {
-      method: 'DELETE'
-    });
-  },
-
-  // 6. Complete wipe sequence
-  clearCart: (): Promise<any> => {
-    const guestId = getOrCreateGuestId();
-    return requestAPI(`/cart/${guestId}`, {
-      method: 'DELETE'
-    });
   }
-};
+
+  private notify() {
+    this.listeners.forEach((listener) => listener([...this.items]));
+  }
+
+  getGuestId(): string {
+    if (typeof window === "undefined") return ""; // SSR check
+    let guestId = localStorage.getItem("guest_id");
+    if (!guestId) {
+      guestId = crypto.randomUUID();
+      localStorage.setItem("guest_id", guestId);
+    }
+    return guestId;
+  }
+
+  async fetchCart(): Promise<void> {
+    try {
+      const guestId = this.getGuestId();
+      const data = await requestAPI<CartItem[]>(`/cart/${guestId}`);
+      this.items = data.filter((i) => i.quantity > 0);
+      this.notify();
+    } catch (err) {
+      console.error("Cart fetch failed", err);
+    }
+  }
+
+  async addItem(variantId: number, quantity: number = 1): Promise<void> {
+    try {
+      await requestAPI("/cart/addcart", {
+        method: "POST",
+        body: JSON.stringify({
+          guestId: this.getGuestId(),
+          quantity: String(quantity),
+          variantId: String(variantId),
+        }),
+      }, true);
+      await this.fetchCart();
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  async increment(variantId: number): Promise<void> {
+    const item = this.items.find((i) => i.variantId === variantId);
+    if (!item || item.quantity >= item.stockAvailable || this.pendingCalls.get(variantId)) return;
+
+    this.pendingCalls.set(variantId, true);
+    const originalItems = [...this.items];
+    
+    // Optimistic UI Update
+    this.items = this.items.map((i) => i.variantId === variantId ? { ...i, quantity: i.quantity + 1 } : i);
+    this.notify();
+
+    try {
+      await requestAPI(`/cart/item/${item.cartItemId}/increase`, { method: "PUT" }, true);
+    } catch (err) {
+      this.items = originalItems; // Revert on fail
+      this.notify();
+    } finally {
+      this.pendingCalls.delete(variantId);
+    }
+  }
+
+  async decrement(variantId: number): Promise<void> {
+    const item = this.items.find((i) => i.variantId === variantId);
+    if (!item || this.pendingCalls.get(variantId)) return;
+
+    this.pendingCalls.set(variantId, true);
+    const originalItems = [...this.items];
+
+    if (item.quantity <= 1) {
+      this.items = this.items.filter((i) => i.variantId !== variantId);
+    } else {
+      this.items = this.items.map((i) => i.variantId === variantId ? { ...i, quantity: i.quantity - 1 } : i);
+    }
+    this.notify();
+
+    try {
+      await requestAPI(`/cart/item/${item.cartItemId}/decrease`, { method: "PUT" }, true);
+    } catch (err) {
+      this.items = originalItems;
+      this.notify();
+    } finally {
+      this.pendingCalls.delete(variantId);
+    }
+  }
+
+  async removeItem(cartItemId: number): Promise<void> {
+    const guestId = this.getGuestId();
+    const originalItems = [...this.items];
+    this.items = this.items.filter((i) => i.cartItemId !== cartItemId);
+    this.notify();
+
+    try {
+      await requestAPI(`/cart/${guestId}/${cartItemId}`, { method: "DELETE" }, true);
+    } catch (err) {
+      this.items = originalItems;
+      this.notify();
+    }
+  }
+  
+  async clearCart(): Promise<void> {
+    const guestId = this.getGuestId();
+    const originalItems = [...this.items];
+
+    this.items = [];
+    this.notify();
+
+    try {
+      await requestAPI(`/cart/${guestId}`, { method: "DELETE" }, true);
+    } catch (err) {
+      this.items = originalItems;
+      this.notify();
+      throw err;
+    }
+  }
+  
+  getTotalPrice(): number {
+    return this.items.reduce((sum, i) => sum + i.currentPrice * i.quantity, 0);
+  }
+}
+
+export const cartService = new CartService();
