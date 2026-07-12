@@ -7,9 +7,6 @@ import { useGsap } from "@/src/hooks/useGsap";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// ========================
-// PASTE / EDIT STATS HERE
-// ========================
 const STATS = [
   { value: 6, suffix: "+", label: "Years Experience" },
   { value: 60, suffix: "+", label: "Repair Services" },
@@ -41,7 +38,6 @@ export default function StatsSection() {
         );
       });
 
-      // Counter animation
       STATS.forEach((stat, i) => {
         const el = countRefs.current[i];
         if (!el) return;
@@ -55,11 +51,7 @@ export default function StatsSection() {
             onUpdate: function () {
               el.textContent = Math.round(this.targets()[0].val).toString();
             },
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 75%",
-              once: true,
-            },
+            scrollTrigger: { trigger: sectionRef.current, start: "top 75%", once: true },
           }
         );
       });
@@ -79,9 +71,8 @@ export default function StatsSection() {
       rotateX: -y * 8,
       y: -6,
       transformPerspective: 700,
-      borderColor: "rgba(212,175,55,0.4)",
-      boxShadow:
-        "0 30px 70px rgba(0,0,0,0.55), 0 0 32px rgba(212,175,55,0.12)",
+      borderColor: "rgba(31,74,56,0.4)",
+      boxShadow: "0 30px 60px rgba(28,28,26,0.1)",
       duration: 0.35,
       ease: "power2.out",
     });
@@ -94,48 +85,34 @@ export default function StatsSection() {
       rotateY: 0,
       rotateX: 0,
       y: 0,
-      borderColor: "var(--color-gold-border)",
-      boxShadow: "0 10px 30px rgba(0,0,0,0.3)",
+      borderColor: "var(--color-border)",
+      boxShadow: "0 10px 30px rgba(28,28,26,0.05)",
       duration: 0.6,
       ease: "expo.out",
     });
   };
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative py-28 px-6 overflow-hidden"
-      style={{ background: "var(--color-black-base)" }}
-    >
-      {/* Gold line top */}
-      <div className="gold-rule absolute top-0 left-0 right-0" />
+    <section ref={sectionRef} className="relative py-28 px-6 overflow-hidden" style={{ background: "var(--color-bg)" }}>
+      <div className="accent-rule absolute top-0 left-0 right-0" />
 
-      {/* Background radial */}
       <div
         className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 70% 60% at 50% 50%, rgba(212,175,55,0.04) 0%, transparent 70%)",
-        }}
+        style={{ background: "radial-gradient(ellipse 70% 60% at 50% 50%, var(--color-green-soft) 0%, transparent 70%)" }}
       />
 
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
         <div className="text-center mb-16">
           <div className="eyebrow justify-center mb-5">
             <span>By the Numbers</span>
-            <span
-              aria-hidden
-              className="block h-px w-8"
-              style={{ background: "var(--color-gold-400)" }}
-            />
+            <span aria-hidden className="block h-px w-8" style={{ background: "var(--color-green)" }} />
           </div>
           <h2
             className="font-bold"
             style={{
               fontFamily: "var(--font-display)",
               fontSize: "clamp(1.8rem, 3.5vw, 3rem)",
-              color: "var(--color-white)",
+              color: "var(--color-ink)",
               letterSpacing: "-0.02em",
             }}
           >
@@ -143,7 +120,6 @@ export default function StatsSection() {
           </h2>
         </div>
 
-        {/* Stats grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {STATS.map((stat, i) => (
             <div
@@ -155,22 +131,20 @@ export default function StatsSection() {
               onMouseLeave={() => handleMouseLeave(i)}
               className="relative text-center p-10 rounded-sm group cursor-default"
               style={{
-                background: "var(--color-black-raised)",
-                border: "1px solid var(--color-gold-border)",
-                boxShadow: "0 10px 30px rgba(0,0,0,0.3)",
+                background: "var(--color-surface)",
+                border: "1px solid var(--color-border)",
+                boxShadow: "0 10px 30px rgba(28,28,26,0.05)",
                 transformStyle: "preserve-3d",
                 willChange: "transform",
               }}
             >
-              {/* Counter */}
               <div
                 className="font-bold leading-none mb-3"
                 style={{
                   fontFamily: "var(--font-display)",
                   fontSize: "clamp(2.5rem, 5vw, 4rem)",
-                  color: "var(--color-gold-400)",
+                  color: "var(--color-green)",
                   letterSpacing: "-0.02em",
-                  textShadow: "0 0 30px rgba(212,175,55,0.18)",
                 }}
               >
                 <span
@@ -183,29 +157,20 @@ export default function StatsSection() {
                 <span>{stat.suffix}</span>
               </div>
 
-              {/* Label */}
-              <div
-                className="text-xs tracking-[0.25em] uppercase"
-                style={{ color: "var(--color-muted-500)" }}
-              >
+              <div className="text-xs tracking-[0.25em] uppercase" style={{ color: "var(--color-ink-faint)" }}>
                 {stat.label}
               </div>
 
-              {/* Bottom accent */}
               <div
                 className="absolute bottom-0 left-1/2 -translate-x-1/2 h-px w-0 group-hover:w-3/4"
-                style={{
-                  background: "var(--color-gold-400)",
-                  transition: "width 0.4s ease",
-                }}
+                style={{ background: "var(--color-brass)", transition: "width 0.4s ease" }}
               />
             </div>
           ))}
         </div>
       </div>
 
-      {/* Gold line bottom */}
-      <div className="gold-rule absolute bottom-0 left-0 right-0" />
+      <div className="accent-rule absolute bottom-0 left-0 right-0" />
     </section>
   );
 }

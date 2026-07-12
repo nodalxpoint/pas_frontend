@@ -11,9 +11,6 @@ const FEATURES = [
   {
     icon: Wrench,
     title: "60+ Repair Services",
-    // ============================
-    // PASTE FEATURE DESCRIPTION
-    // ============================
     desc: "From brake repairs to full engine replacements — a comprehensive suite of services under one roof, handled by vetted specialists.",
   },
   {
@@ -62,10 +59,7 @@ export default function WhyChoosePAS() {
               duration: 0.7,
               delay: (i % 3) * 0.1,
               ease: "power3.out",
-              scrollTrigger: {
-                trigger: card,
-                start: "top 88%",
-              },
+              scrollTrigger: { trigger: card, start: "top 88%" },
             }
           );
         });
@@ -77,70 +71,41 @@ export default function WhyChoosePAS() {
     return () => mm.revert();
   }, []);
 
-  const handleMouseMove = (
-    e: React.MouseEvent<HTMLDivElement>,
-    el: HTMLDivElement | null
-  ) => {
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>, el: HTMLDivElement | null) => {
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
-    gsap.to(el, {
-      rotateY: x * 10,
-      rotateX: -y * 10,
-      z: 20,
-      transformPerspective: 700,
-      duration: 0.3,
-      ease: "power2.out",
-    });
+    gsap.to(el, { rotateY: x * 10, rotateX: -y * 10, z: 20, transformPerspective: 700, duration: 0.3, ease: "power2.out" });
 
-    // Icon glow
     const icon = el.querySelector(".feature-icon-wrap");
-    gsap.to(icon, {
-      scale: 1.15,
-      duration: 0.3,
-      ease: "power2.out",
-    });
+    gsap.to(icon, { scale: 1.15, duration: 0.3, ease: "power2.out" });
   };
 
   const handleMouseLeave = (el: HTMLDivElement | null) => {
     if (!el) return;
-    gsap.to(el, {
-      rotateY: 0,
-      rotateX: 0,
-      z: 0,
-      duration: 0.5,
-      ease: "expo.out",
-    });
+    gsap.to(el, { rotateY: 0, rotateX: 0, z: 0, duration: 0.5, ease: "expo.out" });
     const icon = el.querySelector(".feature-icon-wrap");
     gsap.to(icon, { scale: 1, duration: 0.4, ease: "expo.out" });
   };
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative py-32 px-6"
-      style={{ background: "#0B0B0B" }}
-    >
-      {/* Subtle grid overlay */}
+    <section ref={sectionRef} className="relative py-32 px-6" style={{ background: "var(--color-bg)" }}>
+      {/* Faint structural grid — brass, barely there */}
       <div
-        className="absolute inset-0 pointer-events-none opacity-[0.02]"
+        className="absolute inset-0 pointer-events-none opacity-[0.03]"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(212,175,55,1) 1px, transparent 1px), linear-gradient(90deg, rgba(212,175,55,1) 1px, transparent 1px)",
+            "linear-gradient(rgba(169,119,60,1) 1px, transparent 1px), linear-gradient(90deg, rgba(169,119,60,1) 1px, transparent 1px)",
           backgroundSize: "80px 80px",
         }}
       />
 
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
         <div className="mb-20">
           <div className="flex items-center gap-4 mb-6">
-            <div className="h-px w-12" style={{ background: "#D4AF37" }} />
-            <span
-              className="text-xs tracking-[0.4em] uppercase"
-              style={{ color: "#D4AF37" }}
-            >
+            <div className="h-px w-12" style={{ background: "var(--color-green)" }} />
+            <span className="text-xs tracking-[0.4em] uppercase" style={{ color: "var(--color-brass)" }}>
               Why Choose Us
             </span>
           </div>
@@ -149,30 +114,21 @@ export default function WhyChoosePAS() {
               className="font-bold leading-tight"
               style={{
                 fontSize: "clamp(2rem, 4vw, 3.5rem)",
-                color: "#F8F6F2",
+                color: "var(--color-ink)",
                 letterSpacing: "-0.02em",
                 maxWidth: "560px",
               }}
             >
               Jack of All Trades,
               <br />
-              <span style={{ color: "#D4AF37" }}>Master of Every One.</span>
+              <span style={{ color: "var(--color-green)" }}>Master of Every One.</span>
             </h2>
-            <p
-              className="max-w-sm"
-              style={{
-                color: "rgba(248,246,242,0.5)",
-                lineHeight: "1.75",
-                fontSize: "0.95rem",
-              }}
-            >
-              Whatever dilemma is blocking your safe ride, our professionals
-              prioritise your satisfaction and resolve it without delay.
+            <p className="max-w-sm" style={{ color: "var(--color-ink-muted)", lineHeight: "1.75", fontSize: "0.95rem" }}>
+              Whatever dilemma is blocking your safe ride, our professionals prioritise your satisfaction and resolve it without delay.
             </p>
           </div>
         </div>
 
-        {/* Feature grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {FEATURES.map((feat, i) => {
             const Icon = feat.icon;
@@ -186,61 +142,40 @@ export default function WhyChoosePAS() {
                 onMouseLeave={() => handleMouseLeave(cardsRef.current[i])}
                 className="relative p-7 rounded-sm group"
                 style={{
-                  background:
-                    "linear-gradient(135deg, rgba(31,41,55,0.9) 0%, rgba(31,41,55,0.6) 100%)",
-                  backdropFilter: "blur(12px)",
-                  border: "1px solid rgba(212,175,55,0.1)",
+                  background: "var(--color-surface)",
+                  border: "1px solid var(--color-border)",
                   transformStyle: "preserve-3d",
                   cursor: "default",
                   transition: "border-color 0.4s ease, box-shadow 0.4s ease",
-                  boxShadow:
-                    "inset 0 1px 0 rgba(255,255,255,0.03), 0 20px 40px rgba(0,0,0,0.3)",
+                  boxShadow: "0 15px 35px rgba(28,28,26,0.05)",
                 }}
                 onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLDivElement).style.borderColor =
-                    "rgba(212,175,55,0.35)";
-                  (e.currentTarget as HTMLDivElement).style.boxShadow =
-                    "inset 0 1px 0 rgba(255,255,255,0.05), 0 30px 60px rgba(0,0,0,0.5), 0 0 20px rgba(212,175,55,0.05)";
+                  (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(31,74,56,0.3)";
+                  (e.currentTarget as HTMLDivElement).style.boxShadow = "0 25px 55px rgba(28,28,26,0.08)";
                 }}
                 onMouseOut={(e) => {
-                  (e.currentTarget as HTMLDivElement).style.borderColor =
-                    "rgba(212,175,55,0.1)";
-                  (e.currentTarget as HTMLDivElement).style.boxShadow =
-                    "inset 0 1px 0 rgba(255,255,255,0.03), 0 20px 40px rgba(0,0,0,0.3)";
+                  (e.currentTarget as HTMLDivElement).style.borderColor = "var(--color-border)";
+                  (e.currentTarget as HTMLDivElement).style.boxShadow = "0 15px 35px rgba(28,28,26,0.05)";
                 }}
               >
-                {/* Number */}
                 <div
                   className="absolute top-6 right-6 text-xs font-bold"
-                  style={{ color: "rgba(212,175,55,0.2)", letterSpacing: "0.1em" }}
+                  style={{ color: "rgba(169,119,60,0.35)", letterSpacing: "0.1em" }}
                 >
                   0{i + 1}
                 </div>
 
-                {/* Icon */}
                 <div
                   className="feature-icon-wrap w-12 h-12 flex items-center justify-center rounded-sm mb-5"
-                  style={{
-                    background: "rgba(212,175,55,0.07)",
-                    border: "1px solid rgba(212,175,55,0.18)",
-                  }}
+                  style={{ background: "var(--color-green-soft-2)", border: "1px solid rgba(31,74,56,0.18)" }}
                 >
-                  <Icon size={20} style={{ color: "#D4AF37" }} />
+                  <Icon size={20} style={{ color: "var(--color-green)" }} />
                 </div>
 
-                <h3
-                  className="font-semibold mb-3"
-                  style={{ color: "#F8F6F2", fontSize: "1.05rem" }}
-                >
+                <h3 className="font-semibold mb-3" style={{ color: "var(--color-ink)", fontSize: "1.05rem" }}>
                   {feat.title}
                 </h3>
-                <p
-                  style={{
-                    color: "rgba(248,246,242,0.55)",
-                    fontSize: "0.9rem",
-                    lineHeight: "1.7",
-                  }}
-                >
+                <p style={{ color: "var(--color-ink-muted)", fontSize: "0.9rem", lineHeight: "1.7" }}>
                   {feat.desc}
                 </p>
               </div>

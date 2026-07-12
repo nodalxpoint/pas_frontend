@@ -32,62 +32,41 @@ const REASONS = [
 
 export default function WhyChooseUsSection() {
   const scopeRef = useGsap<HTMLElement>(() => {
-    gsap.fromTo(
-      ".wcu-left",
-      { x: -50, opacity: 0 },
-      {
-        x: 0, opacity: 1, duration: 1, ease: "expo.out",
-        scrollTrigger: { trigger: ".wcu-left", start: "top 80%" },
-      }
-    );
-
-    gsap.fromTo(
-      ".wcu-item",
-      { x: 36, opacity: 0 },
-      {
-        x: 0, opacity: 1, duration: 0.75, ease: "expo.out", stagger: 0.13,
-        scrollTrigger: { trigger: ".wcu-grid", start: "top 80%" },
-      }
-    );
+    gsap.fromTo(".wcu-left", { x: -50, opacity: 0 }, {
+      x: 0, opacity: 1, duration: 0.7, ease: "expo.out",
+      scrollTrigger: { trigger: ".wcu-left", start: "top 80%" },
+    });
+    gsap.fromTo(".wcu-item", { x: 36, opacity: 0 }, {
+      x: 0, opacity: 1, duration: 0.6, ease: "expo.out", stagger: 0.1,
+      scrollTrigger: { trigger: ".wcu-grid", start: "top 80%" },
+    });
   }, []);
 
   return (
-    <section ref={scopeRef} className="bg-[#0A0A0A] py-28 md:py-40" id="why-us">
+    <section ref={scopeRef} className="bg-white py-20 md:py-28" id="why-us">
       <div className="mx-auto max-w-7xl px-6 md:px-12">
         <div className="grid grid-cols-1 gap-20 lg:grid-cols-2 lg:gap-28">
-
           {/* Left — brand statement */}
           <div className="wcu-left opacity-0 flex flex-col justify-center">
-            <span className="eyebrow">Why PAS</span>
-            <h2 className="mt-5 font-display text-3xl font-semibold leading-[1.08] tracking-[-0.02em] text-[#F2F2F2] md:text-[2.5rem] lg:text-[3rem]">
+            <span className="font-body text-[10px] uppercase tracking-[0.3em] text-[#A9773C]">Why PAS</span>
+            <h2 className="mt-5 font-display text-3xl font-semibold leading-[1.08] tracking-[-0.02em] text-[#171712] md:text-[2.5rem] lg:text-[3rem]">
               Where Expertise<br />Meets Integrity
             </h2>
-            <p className="mt-6 max-w-[340px] font-body text-[13px] leading-[1.85] text-[#505050]">
+            <p className="mt-6 max-w-[340px] font-body text-[13px] leading-[1.85] text-[#6B685F]">
               Twelve years of uncompromising standards have built a reputation
               that luxury automotive owners in the region trust — and return to.
             </p>
 
-            {/* Decorative number block */}
-            <div
-              className="mt-14 pt-9 flex items-end gap-5"
-              style={{ borderTop: "1px solid rgba(212,175,55,0.1)" }}
-            >
+            <div className="mt-14 pt-9 flex items-end gap-5 border-t border-[#E7E3D8]">
               <div>
-                <p
-                  className="font-display font-semibold leading-none select-none"
-                  style={{ fontSize: "clamp(4rem, 8vw, 6rem)", color: "rgba(212,175,55,0.1)" }}
-                >
+                <p className="font-display font-semibold leading-none select-none text-[#EFE9DB]" style={{ fontSize: "clamp(4rem, 8vw, 6rem)" }}>
                   12
                 </p>
-                <p className="mt-2 font-body text-[10px] uppercase tracking-[0.28em] text-[#383838]">
-                  Years of Excellence
-                </p>
+                <p className="mt-2 font-body text-[10px] uppercase tracking-[0.28em] text-[#B8B4A8]">Years of Excellence</p>
               </div>
-
-              {/* Small brand mark */}
               <div className="mb-3 ml-auto flex flex-col items-end gap-1">
-                <div className="h-px w-8" style={{ background: "rgba(212,175,55,0.3)" }} aria-hidden />
-                <p className="font-body text-[9px] uppercase tracking-[0.3em] text-[#282828]">Est. 2012</p>
+                <div className="h-px w-8 bg-[#1F4A38]/30" aria-hidden />
+                <p className="font-body text-[9px] uppercase tracking-[0.3em] text-[#B8B4A8]">Est. 2012</p>
               </div>
             </div>
           </div>
@@ -97,34 +76,15 @@ export default function WhyChooseUsSection() {
             {REASONS.map(({ icon: Icon, title, body }, idx) => (
               <div
                 key={title}
-                className="wcu-item group opacity-0 p-7 transition-colors duration-400"
-                style={{
-                  borderTop: "1px solid rgba(212,175,55,0.1)",
-                  borderLeft: idx % 2 === 1 ? "1px solid rgba(212,175,55,0.08)" : undefined,
-                }}
-                onMouseEnter={(e) => {
-                  const el = e.currentTarget as HTMLElement;
-                  el.style.background = "rgba(212,175,55,0.025)";
-                }}
-                onMouseLeave={(e) => {
-                  const el = e.currentTarget as HTMLElement;
-                  el.style.background = "transparent";
-                }}
+                className={`wcu-item group opacity-0 p-7 transition-colors duration-400 hover:bg-[#F7F7F4] border-t border-[#E7E3D8] ${
+                  idx % 2 === 1 ? "sm:border-l" : ""
+                }`}
               >
-                {/* Icon box */}
-                <div
-                  className="mb-5 inline-flex h-9 w-9 items-center justify-center transition-transform duration-400 group-hover:scale-110"
-                  style={{ background: "rgba(212,175,55,0.05)", border: "1px solid rgba(212,175,55,0.1)" }}
-                >
-                  <Icon className="h-4 w-4 text-[#D4AF37]" strokeWidth={1.25} aria-hidden />
+                <div className="mb-5 inline-flex h-9 w-9 items-center justify-center bg-[#1F4A38]/[0.06] border border-[#1F4A38]/10 transition-transform duration-400 group-hover:scale-110">
+                  <Icon className="h-4 w-4 text-[#1F4A38]" strokeWidth={1.5} aria-hidden />
                 </div>
-
-                <h3 className="font-display text-[10px] font-medium uppercase tracking-[0.2em] text-[#DEDEDE]">
-                  {title}
-                </h3>
-                <p className="mt-3 font-body text-[12.5px] leading-[1.8] text-[#484848] transition-colors duration-300 group-hover:text-[#5C5C5C]">
-                  {body}
-                </p>
+                <h3 className="font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-[#171712]">{title}</h3>
+                <p className="mt-3 font-body text-[12.5px] leading-[1.8] text-[#6B685F]">{body}</p>
               </div>
             ))}
           </div>

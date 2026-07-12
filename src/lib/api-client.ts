@@ -3,26 +3,19 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://localhost:8000/api';
 export const IMAGE_BASE_URL = process.env.NEXT_PUBLIC_IMAGE_BASE_URL || 'http://localhost:8080';
 
-export function getOrCreateGuestId(): string {
-  if (typeof window === "undefined") return "";
-  
-  let guestId = localStorage.getItem("pas_guest_id");
-  if (!guestId) {
-    if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-      guestId = crypto.randomUUID();
-    } else {
-      guestId = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-        const r = Math.random() * 16 | 0;
-        const v = c === 'x' ? r : (r & 0x3 | 0x8);
-        return v.toString(16);
-      });
-    }
-    localStorage.setItem("pas_guest_id", guestId);
+// ✅ Naya — status code aur response body dono carry karega
+export class ApiError extends Error {
+  status: number;
+  body: string;
+
+  constructor(status: number, body: string, statusText: string) {
+    super(body || statusText || `API Error: ${status}`);
+    this.name = "ApiError";
+    this.status = status;
+    this.body = body;
   }
-  return guestId;
 }
 
-// Custom request configurations typing engine fixed here
 export async function requestAPI<T = any>(
   endpoint: string, 
   options: Omit<RequestInit, 'headers'> & { headers?: Record<string, string> } = {}, 
@@ -34,7 +27,6 @@ export async function requestAPI<T = any>(
     headers.set("Content-Type", "application/json");
   }
 
-  // Custom configuration options copy context headers mapping logic
   if (options.headers) {
     Object.entries(options.headers).forEach(([key, value]) => {
       headers.set(key, value);
@@ -44,15 +36,15 @@ export async function requestAPI<T = any>(
   const config: RequestInit = {
     ...options,
     headers,
-    // IMPORTANT: Next.js fetch() caches GET requests by default.
-    // Without this, cart/product data can go stale after add/update/delete.
     cache: "no-store",
   };
 
   const response = await fetch(`${API_URL}${endpoint}`, config);
 
   if (!response.ok) {
-    throw new Error(`PAS Global API Error: ${response.statusText}`);
+    // ✅ Response body ko text ke roop mein padho — backend ka asli error message yahi hoga
+    const errorBody = await response.text().catch(() => "");
+    throw new ApiError(response.status, errorBody, response.statusText);
   }
 
   if (isTextResponse) {

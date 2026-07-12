@@ -7,7 +7,7 @@ import WhyChoosePAS from "./components/WhyChoosePAS";
 
 export default function AboutPage() {
   return (
-    <main>
+    <main style={{ background: "var(--color-bg)" }}>
       <AboutHero />
       <CompanyStory />
       <MissionVision />

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
 
 export function LoaderBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -10,7 +9,6 @@ export function LoaderBackground() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -21,16 +19,15 @@ export function LoaderBackground() {
     resize();
     window.addEventListener("resize", resize);
 
-    // Particles
     const count = 60;
     const particles = Array.from({ length: count }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
       r: Math.random() * 1.2 + 0.2,
-      alpha: Math.random() * 0.35 + 0.05,
+      alpha: Math.random() * 0.25 + 0.05,
       vx: (Math.random() - 0.5) * 0.08,
       vy: (Math.random() - 0.5) * 0.08,
-      targetAlpha: Math.random() * 0.35 + 0.05,
+      targetAlpha: Math.random() * 0.25 + 0.05,
       alphaSpeed: (Math.random() * 0.003 + 0.001) * (Math.random() > 0.5 ? 1 : -1),
     }));
 
@@ -40,46 +37,30 @@ export function LoaderBackground() {
     const draw = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Ambient roaming light
       lightX += lightDir * 0.3;
       if (lightX > canvas.width * 1.2) lightDir = -1;
       if (lightX < -canvas.width * 0.2) lightDir = 1;
 
-      const ambientGrad = ctx.createRadialGradient(
-        lightX,
-        canvas.height * 0.45,
-        0,
-        lightX,
-        canvas.height * 0.45,
-        canvas.width * 0.55
-      );
-      ambientGrad.addColorStop(0, "rgba(212,175,55,0.025)");
-      ambientGrad.addColorStop(1, "rgba(0,0,0,0)");
+      const ambientGrad = ctx.createRadialGradient(lightX, canvas.height * 0.45, 0, lightX, canvas.height * 0.45, canvas.width * 0.55);
+      ambientGrad.addColorStop(0, "rgba(31,74,56,0.03)");
+      ambientGrad.addColorStop(1, "rgba(31,74,56,0)");
       ctx.fillStyle = ambientGrad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Vignette
-      const vig = ctx.createRadialGradient(
-        canvas.width / 2,
-        canvas.height / 2,
-        canvas.height * 0.1,
-        canvas.width / 2,
-        canvas.height / 2,
-        canvas.width * 0.85
-      );
-      vig.addColorStop(0, "rgba(0,0,0,0)");
-      vig.addColorStop(1, "rgba(0,0,0,0.72)");
+      // Soft framing vignette — light theme, so this darkens the edges only slightly
+      const vig = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, canvas.height * 0.15, canvas.width / 2, canvas.height / 2, canvas.width * 0.85);
+      vig.addColorStop(0, "rgba(23,23,18,0)");
+      vig.addColorStop(1, "rgba(23,23,18,0.05)");
       ctx.fillStyle = vig;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Particles
       particles.forEach((p) => {
         p.x += p.vx;
         p.y += p.vy;
         p.alpha += p.alphaSpeed;
         if (p.alpha >= p.targetAlpha || p.alpha <= 0.03) {
           p.alphaSpeed *= -1;
-          p.targetAlpha = Math.random() * 0.35 + 0.05;
+          p.targetAlpha = Math.random() * 0.25 + 0.05;
         }
         if (p.x < 0) p.x = canvas.width;
         if (p.x > canvas.width) p.x = 0;
@@ -88,7 +69,7 @@ export function LoaderBackground() {
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(212,175,55,${p.alpha.toFixed(3)})`;
+        ctx.fillStyle = `rgba(169,119,60,${p.alpha.toFixed(3)})`;
         ctx.fill();
       });
 
@@ -103,11 +84,5 @@ export function LoaderBackground() {
     };
   }, []);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      className="absolute inset-0 w-full h-full pointer-events-none"
-      aria-hidden="true"
-    />
-  );
+  return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true" />;
 }

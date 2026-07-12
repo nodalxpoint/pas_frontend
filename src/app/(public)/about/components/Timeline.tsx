@@ -7,10 +7,6 @@ import { useGsap } from "@/src/hooks/useGsap";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// ========================
-// PASTE TIMELINE DATA HERE
-// Replace placeholder entries with real milestones
-// ========================
 const TIMELINE = [
   {
     year: "2018",
@@ -48,7 +44,6 @@ export default function Timeline() {
   const sectionRef = useGsap<HTMLElement>((ctx) => {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      // Animate the vertical line
       gsap.fromTo(
         lineRef.current,
         { scaleY: 0 },
@@ -56,16 +51,10 @@ export default function Timeline() {
           scaleY: 1,
           transformOrigin: "top",
           ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 70%",
-            end: "bottom 80%",
-            scrub: 1,
-          },
+          scrollTrigger: { trigger: sectionRef.current, start: "top 70%", end: "bottom 80%", scrub: 1 },
         }
       );
 
-      // Sequential reveal + dot glow pulse on arrival
       itemsRef.current.forEach((item, i) => {
         gsap.fromTo(
           item,
@@ -81,13 +70,8 @@ export default function Timeline() {
               if (!dot) return;
               gsap.fromTo(
                 dot,
-                { scale: 0.3, boxShadow: "0 0 0 rgba(212,175,55,0)" },
-                {
-                  scale: 1,
-                  boxShadow: "0 0 24px rgba(212,175,55,0.6)",
-                  duration: 0.6,
-                  ease: "back.out(2)",
-                }
+                { scale: 0.3, boxShadow: "0 0 0 rgba(31,74,56,0)" },
+                { scale: 1, boxShadow: "0 0 16px rgba(31,74,56,0.35)", duration: 0.6, ease: "back.out(2)" }
               );
             },
           }
@@ -108,9 +92,8 @@ export default function Timeline() {
       rotateY: x * 6,
       rotateX: -y * 6,
       transformPerspective: 900,
-      borderColor: "rgba(212,175,55,0.35)",
-      boxShadow:
-        "0 30px 70px rgba(0,0,0,0.55), 0 0 28px rgba(212,175,55,0.1)",
+      borderColor: "rgba(31,74,56,0.3)",
+      boxShadow: "0 30px 60px rgba(28,28,26,0.09)",
       duration: 0.35,
       ease: "power2.out",
     });
@@ -122,45 +105,32 @@ export default function Timeline() {
     gsap.to(el, {
       rotateY: 0,
       rotateX: 0,
-      borderColor: "var(--color-gold-border)",
-      boxShadow: "0 20px 40px rgba(0,0,0,0.3)",
+      borderColor: "var(--color-border)",
+      boxShadow: "0 15px 35px rgba(28,28,26,0.05)",
       duration: 0.6,
       ease: "expo.out",
     });
   };
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative py-32 px-6"
-      style={{ background: "var(--color-black-base)" }}
-    >
-      {/* Subtle radial bg */}
+    <section ref={sectionRef} className="relative py-32 px-6" style={{ background: "var(--color-surface-alt)" }}>
       <div
         className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 50% 60% at 80% 50%, rgba(212,175,55,0.03) 0%, transparent 70%)",
-        }}
+        style={{ background: "radial-gradient(ellipse 50% 60% at 80% 50%, var(--color-brass-soft) 0%, transparent 70%)" }}
       />
 
       <div className="max-w-5xl mx-auto">
-        {/* Header */}
         <div className="text-center mb-24">
           <div className="eyebrow justify-center mb-6">
             <span>Our Journey</span>
-            <span
-              aria-hidden
-              className="block h-px w-8"
-              style={{ background: "var(--color-gold-400)" }}
-            />
+            <span aria-hidden className="block h-px w-8" style={{ background: "var(--color-green)" }} />
           </div>
           <h2
             className="font-bold"
             style={{
               fontFamily: "var(--font-display)",
               fontSize: "clamp(2rem, 4vw, 3.5rem)",
-              color: "var(--color-white)",
+              color: "var(--color-ink)",
               letterSpacing: "-0.02em",
             }}
           >
@@ -168,20 +138,13 @@ export default function Timeline() {
           </h2>
         </div>
 
-        {/* Timeline */}
         <div className="relative">
-          {/* Vertical line */}
-          <div
-            className="absolute left-1/2 top-0 bottom-0 w-px -translate-x-1/2"
-            style={{ background: "var(--color-gold-border)" }}
-          >
+          {/* Pinstripe vertical line — green core, brass hairline beside it */}
+          <div className="absolute left-1/2 top-0 bottom-0 w-px -translate-x-1/2" style={{ background: "var(--color-border-strong)" }}>
             <div
               ref={lineRef}
               className="absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(to bottom, var(--color-gold-400), rgba(212,175,55,0.2))",
-              }}
+              style={{ background: "linear-gradient(to bottom, var(--color-green), var(--color-brass))" }}
             />
           </div>
 
@@ -194,11 +157,8 @@ export default function Timeline() {
                   ref={(el) => {
                     if (el) itemsRef.current[i] = el;
                   }}
-                  className={`relative flex items-center gap-8 ${
-                    isLeft ? "flex-row" : "flex-row-reverse"
-                  }`}
+                  className={`relative flex items-center gap-8 ${isLeft ? "flex-row" : "flex-row-reverse"}`}
                 >
-                  {/* Card */}
                   <div
                     ref={(el) => {
                       if (el) cardRefs.current[i] = el;
@@ -207,55 +167,37 @@ export default function Timeline() {
                     onMouseLeave={() => handleMouseLeave(i)}
                     className="flex-1 p-7 rounded-sm cursor-default"
                     style={{
-                      background: "var(--color-black-raised)",
-                      border: "1px solid var(--color-gold-border)",
-                      boxShadow: "0 20px 40px rgba(0,0,0,0.3)",
+                      background: "var(--color-surface)",
+                      border: "1px solid var(--color-border)",
+                      boxShadow: "0 15px 35px rgba(28,28,26,0.05)",
                       transformStyle: "preserve-3d",
                       willChange: "transform",
                     }}
                   >
-                    <div
-                      className="text-xs tracking-[0.3em] uppercase mb-2"
-                      style={{ color: "var(--color-gold-400)" }}
-                    >
+                    <div className="text-xs tracking-[0.3em] uppercase mb-2" style={{ color: "var(--color-brass)" }}>
                       {item.year}
                     </div>
                     <h3
                       className="font-semibold mb-3"
-                      style={{
-                        fontFamily: "var(--font-display)",
-                        color: "var(--color-white)",
-                        fontSize: "1.1rem",
-                      }}
+                      style={{ fontFamily: "var(--font-display)", color: "var(--color-ink)", fontSize: "1.1rem" }}
                     >
                       {item.title}
                     </h3>
-                    <p
-                      style={{
-                        color: "var(--color-muted-300)",
-                        fontSize: "0.9rem",
-                        lineHeight: "1.7",
-                      }}
-                    >
+                    <p style={{ color: "var(--color-ink-muted)", fontSize: "0.9rem", lineHeight: "1.7" }}>
                       {item.desc}
                     </p>
                   </div>
 
-                  {/* Center dot */}
                   <div className="relative z-10 flex-shrink-0">
                     <div
                       ref={(el) => {
                         if (el) dotRefs.current[i] = el;
                       }}
                       className="w-4 h-4 rounded-full"
-                      style={{
-                        background: "var(--color-gold-400)",
-                        boxShadow: "0 0 16px rgba(212,175,55,0.5)",
-                      }}
+                      style={{ background: "var(--color-green)", boxShadow: "0 0 12px rgba(31,74,56,0.3)" }}
                     />
                   </div>
 
-                  {/* Empty side spacer */}
                   <div className="flex-1 hidden md:block" />
                 </div>
               );

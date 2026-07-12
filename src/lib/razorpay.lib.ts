@@ -1,4 +1,4 @@
-// src/lib/razorpay.ts
+// src/lib/razorpay.lib.ts
 "use client";
 
 declare global {
@@ -11,11 +11,7 @@ const RAZORPAY_SRC = "https://checkout.razorpay.com/v1/checkout.js";
 
 let loadPromise: Promise<boolean> | null = null;
 
-/**
- * Loads the Razorpay checkout.js script once and caches the promise.
- * Safe to call multiple times (e.g. once eagerly on the checkout page,
- * once again right before opening the payment sheet).
- */
+
 export function loadRazorpayScript(): Promise<boolean> {
   if (typeof window === "undefined") return Promise.resolve(false);
   if (window.Razorpay) return Promise.resolve(true);

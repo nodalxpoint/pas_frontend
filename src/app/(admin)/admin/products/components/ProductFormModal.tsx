@@ -93,7 +93,7 @@ export default function ProductFormModal({
             <div>
               <label className="block font-body text-[9px] uppercase tracking-widest text-[#5C5C5C] mb-2">Priority Operational Allocation</label>
               <select value={formData.trending} onChange={(e) => setFormData({ ...formData, trending: e.target.value })} className="w-full bg-[#141414] border border-white/[0.06] focus:border-[#D4AF37]/50 h-11 px-4 text-xs tracking-wide text-[#888888] outline-none">
-                <option value="N">Standard Baseline Profile (NO)</option>
+                <option value="NO">Standard Baseline Profile (NO)</option>
                 <option value="YES">High Tier Curation Target (YES)</option>
               </select>
             </div>

@@ -1,4 +1,5 @@
 import { requestAPI } from "@/src/lib/api-client";
+import { guestService } from "@/src/services/guest.service";
 
 export interface CartItem {
   cartItemId: number;
@@ -33,13 +34,7 @@ class CartService {
   }
 
   getGuestId(): string {
-    if (typeof window === "undefined") return ""; // SSR check
-    let guestId = localStorage.getItem("guest_id");
-    if (!guestId) {
-      guestId = crypto.randomUUID();
-      localStorage.setItem("guest_id", guestId);
-    }
-    return guestId;
+    return guestService.getOrCreateGuestId();
   }
 
   async fetchCart(): Promise<void> {

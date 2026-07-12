@@ -4,7 +4,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/src/context/CartContext";
-import { requestAPI, getOrCreateGuestId } from "@/src/lib/api-client";
+import { requestAPI } from "@/src/lib/api-client";
+import { guestService } from "@/src/services/guest.service"; 
 import { cartService } from "@/src/services/cart.service";
 import {
   CheckoutForm,
@@ -46,7 +47,7 @@ export default function CheckoutPage() {
 
     try {
       const payload = {
-        guestId: getOrCreateGuestId(),
+        guestId: guestService.getOrCreateGuestId(), 
         amount: total,
         currency: "INR",
         name: submitted.fullName,
@@ -76,7 +77,7 @@ export default function CheckoutPage() {
 
   async function handlePaymentSuccess(data: { razorpay_payment_id: string }) {
     try {
-      const guestId = getOrCreateGuestId();
+      const guestId = guestService.getOrCreateGuestId(); // ✅ fixed
       await requestAPI(`/cart/${guestId}`, { method: "DELETE" }, true);
     } catch {
       // non-blocking — order-success page clears again as a safety net

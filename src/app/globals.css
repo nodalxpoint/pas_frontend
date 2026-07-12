@@ -192,3 +192,74 @@ body {
   0% { left: -150%; }
   100% { left: 150%; }
 }
+
+/* ============================================================
+   LONDON MOTOR SPORTS — LIGHT THEME TOKENS
+   Merge this :root block into globals.css, replacing the old
+   --color-black-*, --color-gold-*, --color-muted-* variables.
+   Every component below only references these variable names,
+   so once this block is in place the whole About page (and any
+   future page you restyle the same way) picks it up automatically.
+   ============================================================ */
+
+:root {
+  /* Surfaces */
+  --color-bg: #F7F7F4;           /* page background — warm off-white */
+  --color-surface: #FFFFFF;       /* card surface */
+  --color-surface-alt: #FBFAF7;   /* subtle alt surface / hover fill */
+
+  /* Text */
+  --color-ink: #1C1C1A;           /* headings, primary text */
+  --color-ink-muted: #55564C;     /* body copy */
+  --color-ink-faint: #8B8C80;     /* captions, meta */
+
+  /* Structure */
+  --color-border: #E7E3D8;        /* hairline borders */
+  --color-border-strong: #D8D2C0;
+
+  /* Accents */
+  --color-green: #1F4A38;         /* primary accent — racing green */
+  --color-green-deep: #123326;    /* hover/pressed state */
+  --color-green-soft: rgba(31, 74, 56, 0.07);
+  --color-green-soft-2: rgba(31, 74, 56, 0.14);
+
+  --color-brass: #A9773C;         /* secondary accent — used sparingly */
+  --color-brass-soft: rgba(169, 119, 60, 0.12);
+}
+
+/* ------------------------------------------------------------
+   Shared utility classes used across About page components
+   ------------------------------------------------------------ */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--color-brass);
+}
+
+/* Thin racing-stripe divider — replaces .gold-rule */
+.accent-rule {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--color-green) 20%,
+    var(--color-brass) 50%,
+    var(--color-green) 80%,
+    transparent
+  );
+  opacity: 0.5;
+}
+
+/* Elevated card surface — replaces .gold-card */
+.accent-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 20px 45px rgba(28, 28, 26, 0.07);
+}

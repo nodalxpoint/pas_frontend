@@ -33,7 +33,7 @@ export default function AdminProductsPage() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
-  const [formData, setFormData] = useState({ name: "", description: "", categoryId: 0, trending: "N", isActive: true });
+const [formData, setFormData] = useState({ name: "", description: "", categoryId: 0, trending: "NO", isActive: true });
   const [formVariants, setFormVariants] = useState<ProductVariant[]>([]);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [selectedFilesPreviews, setSelectedFilesPreviews] = useState<string[]>([]);
@@ -155,7 +155,7 @@ export default function AdminProductsPage() {
         <button 
           onClick={() => { 
             setEditingProduct(null); 
-            setFormData({ name: "", description: "", categoryId: categories[0]?.id || 0, trending: "N", isActive: true }); 
+            setFormData({ name: "", description: "", categoryId: categories[0]?.id || 0, trending: "NO", isActive: true }); 
             setFormVariants([{ size: "", price: 0, stock: 10 } as unknown as ProductVariant]); 
             setSelectedFiles([]); 
             setSelectedFilesPreviews([]); 
@@ -180,7 +180,8 @@ export default function AdminProductsPage() {
           onViewDetails={(p: Product) => { setSelectedProduct(p); setShowDetailsModal(true); }} 
           onEdit={(p: Product) => { 
             setEditingProduct(p); 
-            setFormData({ name: p.name, description: p.description || "", categoryId: p.category?.id || 0, trending: p.trending || "N", isActive: p.isActive }); 
+          
+setFormData({ name: p.name, description: p.description || "", categoryId: p.category?.id || 0, trending: p.trending || "NO", isActive: p.isActive });
             setFormVariants(p.variants ? p.variants.map((v: ProductVariant) => ({ ...v })) : []); 
             setLocalImages(p.productImages ? [...p.productImages] : []); 
             setDeleteImageIds([]);

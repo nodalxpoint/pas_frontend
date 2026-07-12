@@ -16,6 +16,18 @@ interface PageRevealProps {
  * • Content mounts immediately beneath the loader — zero layout shift.
  * • Once the loader's exit wipe completes, the page content reveals with an
  *   upward drift + filter:blur clear for a cinematic handoff.
+ *
+ * IMPORTANT:
+ * GSAP leaves `filter` and `transform` as inline styles on the animated
+ * element even after the tween finishes. If this wrapper is an ancestor of
+ * any `position: fixed` element (e.g. Navbar's fullscreen menu curtain),
+ * a lingering `filter`/`transform` turns this div into the *containing
+ * block* for those fixed children — breaking `fixed inset-0` positioning
+ * silently (no console error, DOM still shows opacity:1, but it renders
+ * in the wrong place / gets clipped).
+ *
+ * Fix: always `clearProps` on the animated properties once the reveal is
+ * done, so this wrapper goes back to having no filter/transform at all.
  */
 export default function PageRevealProvider({ children }: PageRevealProps) {
   const { shouldShow, isComplete, handleComplete } = useLoader();
@@ -35,7 +47,10 @@ export default function PageRevealProvider({ children }: PageRevealProps) {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (prefersReduced) {
+      // Snap to final state, then immediately strip filter/transform so
+      // this wrapper never becomes a fixed-position containing block.
       gsap.set(el, { opacity: 1, y: 0, filter: "blur(0px)" });
+      gsap.set(el, { clearProps: "filter,transform" });
       setRevealed(true);
       return;
     }
@@ -50,7 +65,13 @@ export default function PageRevealProvider({ children }: PageRevealProps) {
         filter: "blur(0px)",
         duration: 0.9,
         ease: "expo.out",
-        onComplete: () => setRevealed(true),
+        onComplete: () => {
+          // Critical: remove filter/transform inline styles so descendant
+          // `position: fixed` elements (Navbar curtain, modals, drawers)
+          // position against the viewport again, not against this div.
+          gsap.set(el, { clearProps: "filter,transform" });
+          setRevealed(true);
+        },
       }
     );
   }, [isComplete, revealed]);
