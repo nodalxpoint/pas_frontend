@@ -17,14 +17,14 @@ export default function DeliveredFilters({
     <div className="animate-delivered-node grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
       
       {/* Search Bar Input Frame */}
-      <div className="md:col-span-3 relative flex items-center bg-[#0D0D0D] border border-white/[0.04] px-4 h-11 focus-within:border-[#D4AF37]/30 transition-colors">
-        <Search className="h-4 w-4 text-[#444444] mr-3" />
+      <div className="md:col-span-3 relative flex items-center bg-[var(--color-surface)] border border-[var(--color-border)] px-4 h-11 focus-within:border-[var(--color-green)]/40 transition-colors">
+        <Search className="h-4 w-4 text-[var(--color-ink-faint)] mr-3" />
         <input
           type="text"
           placeholder="Filter by delivered tracking hash key nodes..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full bg-transparent text-xs tracking-wide text-[#F8F6F2] outline-none placeholder-[#444444]"
+          className="w-full bg-transparent text-xs tracking-wide text-[var(--color-ink)] outline-none placeholder-[var(--color-ink-faint)]"
         />
       </div>
 
@@ -33,14 +33,14 @@ export default function DeliveredFilters({
         <button
           type="button"
           onClick={onClear}
-          className="flex-1 bg-[#111111] border border-white/[0.06] hover:border-[#D4AF37]/20 text-[10px] font-bold uppercase tracking-widest text-[#666666] hover:text-[#F8F6F2] transition-colors"
+          className="flex-1 bg-[var(--color-surface-alt)] border border-[var(--color-border)] hover:border-[var(--color-brass)]/40 text-[10px] font-bold uppercase tracking-widest text-[var(--color-ink-faint)] hover:text-[var(--color-ink)] transition-colors"
         >
           Reset
         </button>
         <button
           type="button"
           onClick={onRefresh}
-          className="bg-[#111111] border border-white/[0.06] hover:border-[#D4AF37]/20 px-4 text-[#888888] hover:text-[#D4AF37] transition-colors"
+          className="bg-[var(--color-surface-alt)] border border-[var(--color-border)] hover:border-[var(--color-green)]/40 px-4 text-[var(--color-ink-faint)] hover:text-[var(--color-green)] transition-colors"
         >
           <RefreshCw className="h-4 w-4" />
         </button>

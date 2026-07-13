@@ -16,6 +16,13 @@ export default function AdminLoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Already signed in? Skip the login screen entirely.
+  useEffect(() => {
+    if (localStorage.getItem("admin_token")) {
+      router.replace("/admin/dashboard");
+    }
+  }, [router]);
+
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -32,7 +39,7 @@ export default function AdminLoginPage() {
     if (loading) return;
 
     if (!email.trim() || !password.trim()) {
-      setError("Please fill in all identity credentials fields.");
+      setError("Please enter both your email and password.");
       return;
     }
 
@@ -40,85 +47,111 @@ export default function AdminLoginPage() {
       setLoading(true);
       setError("");
 
-      // Working Spring Boot Endpoint Sync
       const response = await requestAPI<{ token: string; email?: string }>("/admin/login", {
         method: "POST",
-        body: JSON.stringify({ 
-          email: email.trim(), 
-          password: password.trim() 
+        body: JSON.stringify({
+          email: email.trim(),
+          password: password.trim(),
         }),
       });
 
-      if (response && response.token) {
+      if (response?.token) {
         localStorage.setItem("admin_token", response.token);
-        if (response.email) {
-          localStorage.setItem("admin_email", response.email);
-        } else {
-          localStorage.setItem("admin_email", email.trim());
-        }
-        
-        // ✅ FIXED REDIRECT: Ab login hote hi direct dashboard load hoga
+        localStorage.setItem("admin_email", response.email || email.trim());
         router.push("/admin/dashboard");
       } else {
-        setError("Invalid credentials returned from authentication node cluster.");
+        setError("Something went wrong signing you in. Please try again.");
       }
-    } catch (err: any) {
-      console.error("Authentication node failure sequence:", err);
-      setError("Invalid email or password. Please verify system security metrics.");
+    } catch (err) {
+      console.error("Admin login failed:", err);
+      setError("Incorrect email or password. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-[#060606] text-[#F8F6F2] flex items-center justify-center p-6 relative overflow-hidden">
+    <div ref={containerRef} className="min-h-screen bg-[var(--color-bg)] text-[var(--color-ink)] flex items-center justify-center p-6 relative overflow-hidden">
       <div
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[500px] opacity-10"
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[500px]"
         style={{
-          background: "radial-gradient(circle, rgba(212,175,55,0.15) 0%, transparent 75%)",
+          background: "radial-gradient(circle, var(--color-green-soft) 0%, transparent 75%)",
           filter: "blur(60px)",
         }}
       />
 
-      <div className="animate-login-box opacity-0 w-full max-w-md bg-[#0D0D0D] border border-white/[0.04] p-8 md:p-10 shadow-2xl relative z-10">
+      <div
+        className="animate-login-box opacity-0 w-full max-w-md p-8 md:p-10 relative z-10 rounded-sm bg-[var(--color-surface)] border border-[var(--color-border)]"
+      >
         <div className="text-center mb-8">
-          <div className="inline-flex h-12 w-12 items-center justify-center bg-[#141414] border border-white/[0.06] mb-4">
-            <ShieldCheck className="h-5 w-5 text-[#D4AF37]" strokeWidth={1.5} />
+          <div
+            className="inline-flex h-12 w-12 items-center justify-center mb-4 rounded-full bg-[var(--color-green-soft)] border border-[var(--color-green)]/25"
+          >
+            <ShieldCheck className="h-5 w-5 text-[var(--color-green)]" strokeWidth={1.5} />
           </div>
-          <span className="block font-body text-[9px] uppercase tracking-[0.4em] text-[#D4AF37]">PAS Core Security</span>
-          <h1 className="mt-2 font-display text-xl font-bold tracking-tight text-[#F8F6F2]">
-            Authorize Admin Node
+          <span className="block font-body text-[9px] uppercase tracking-[0.4em] text-[var(--color-green)]">Admin Panel</span>
+          <h1 className="mt-2 font-display text-xl font-bold tracking-tight text-[var(--color-ink)]">
+            Sign In
           </h1>
+          <p className="mt-2 font-body text-[12px] text-[var(--color-ink-muted)]">
+            Enter your credentials to access the dashboard.
+          </p>
         </div>
 
         {error && (
-          <div className="mb-6 p-3 bg-red-500/5 border border-red-500/20 text-red-400 font-body text-[11px] uppercase tracking-wider text-center">
+          <div className="mb-6 p-3 rounded-sm font-body text-[11px] text-center bg-red-600/5 border border-red-600/25 text-red-700">
             {error}
           </div>
         )}
 
         <form onSubmit={handleLoginSubmit} className="space-y-6" noValidate>
           <div>
-            <label className="block font-body text-[9px] uppercase tracking-widest text-[#5C5C5C] mb-2">Identity Email</label>
-            <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={loading} placeholder="admin@pas.tech" className="w-full bg-[#141414] border border-white/[0.06] focus:border-[#D4AF37]/40 h-11 px-4 text-xs tracking-wide text-white outline-none transition-colors placeholder-[#333333]" />
+            <label className="block font-body text-[10px] uppercase tracking-widest text-[var(--color-ink-muted)] mb-2">Email</label>
+            <input
+              required
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={loading}
+              placeholder="admin@pas.com"
+              className="w-full h-11 px-4 text-[13px] tracking-wide text-[var(--color-ink)] outline-none transition-colors rounded-sm placeholder-[var(--color-ink-faint)] bg-[var(--color-surface-alt)] border border-[var(--color-border)] focus:border-[var(--color-green)]/40"
+            />
           </div>
 
           <div>
-            <label className="block font-body text-[9px] uppercase tracking-widest text-[#5C5C5C] mb-2">Security Cipher Key</label>
-            <div className="relative flex items-center bg-[#141414] border border-white/[0.06] focus-within:border-[#D4AF37]/40 transition-colors">
-              <input required type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} disabled={loading} placeholder="••••••••••••" className="w-full bg-transparent h-11 px-4 text-xs tracking-widest text-white outline-none placeholder-[#333333]" />
-              <button type="button" onClick={() => setShowPassword(!showPassword)} tabIndex={-1} className="px-4 text-[#444444] hover:text-white transition-colors h-full flex items-center">
+            <label className="block font-body text-[10px] uppercase tracking-widest text-[var(--color-ink-muted)] mb-2">Password</label>
+            <div
+              className="relative flex items-center rounded-sm transition-colors bg-[var(--color-surface-alt)] border border-[var(--color-border)] focus-within:border-[var(--color-green)]/40"
+            >
+              <input
+                required
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={loading}
+                placeholder="••••••••••••"
+                className="w-full bg-transparent h-11 px-4 text-[13px] tracking-widest text-[var(--color-ink)] outline-none placeholder-[var(--color-ink-faint)]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                tabIndex={-1}
+                className="px-4 text-[var(--color-ink-faint)] hover:text-[var(--color-ink)] transition-colors h-full flex items-center"
+              >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
           </div>
 
-          <button type="submit" disabled={loading} className="w-full bg-[#D4AF37] hover:bg-[#EAD07B] disabled:bg-[#222222] disabled:text-[#555555] text-[#0B0B0B] py-3.5 font-display text-[10px] font-bold uppercase tracking-[0.25em] transition-colors duration-400 flex items-center justify-center gap-2 shadow-xl" style={{ cursor: "pointer" }}>
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Request Core Access"}
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-[var(--color-green)] hover:bg-[var(--color-green-deep)] disabled:bg-[var(--color-border-strong)] disabled:text-[var(--color-ink-faint)] text-[var(--color-bg)] py-3.5 font-body text-[11px] font-bold uppercase tracking-[0.2em] transition-colors duration-300 flex items-center justify-center gap-2 rounded-sm"
+          >
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Sign In"}
           </button>
         </form>
-
-        <p className="mt-8 text-center font-body text-[8px] uppercase tracking-[0.15em] text-[#333333]">System IP & device clusters are tracked under local administrative protocols</p>
       </div>
     </div>
   );

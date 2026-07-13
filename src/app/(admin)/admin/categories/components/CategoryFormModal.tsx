@@ -17,7 +17,6 @@ export default function CategoryFormModal({
 }: CategoryFormModalProps) {
   const [name, setName] = useState("");
 
-  // Lifecycle adjustments mirroring Angular OnChanges parameters
   useEffect(() => {
     if (show) {
       setName(editData ? editData.name : "");
@@ -33,28 +32,24 @@ export default function CategoryFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="bg-[#0D0D0D] border border-white/[0.08] w-full max-w-md p-8 shadow-2xl relative">
-        
-        {/* Close Button Anchor */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+      <div className="bg-white border w-full max-w-md p-8 shadow-2xl relative rounded-sm" style={{ borderColor: "#E7E3D8" }}>
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-6 right-6 text-[#444444] hover:text-white transition-colors"
+          className="absolute top-6 right-6 text-[#B8B4A8] hover:text-[#171712] transition-colors"
         >
           <X className="h-4 w-4" />
         </button>
 
-        <h3 className="font-display text-[14px] font-bold uppercase tracking-[0.2em] text-[#E8E8E8] mb-6 border-b border-white/[0.04] pb-4">
-          {editData ? "Modify System Cluster" : "Register Fresh Cluster"}
+        <h3 className="font-display text-[15px] font-bold uppercase tracking-[0.15em] text-[#171712] mb-6 border-b pb-4" style={{ borderColor: "#EFECE3" }}>
+          {editData ? "Edit Category" : "Add Category"}
         </h3>
 
         <form onSubmit={handleFormSubmit} className="space-y-6">
-          
-          {/* Cluster Label Name Input Field */}
           <div>
-            <label className="block font-body text-[9px] uppercase tracking-widest text-[#5C5C5C] mb-2">
-              Cluster Label Title Name
+            <label className="block font-body text-[10px] font-semibold uppercase tracking-widest text-[#8C8A80] mb-2">
+              Category Name
             </label>
             <input
               required
@@ -63,30 +58,29 @@ export default function CategoryFormModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               disabled={saving}
-              className="w-full bg-[#141414] border border-white/[0.06] focus:border-[#D4AF37]/50 h-11 px-4 text-xs text-white outline-none tracking-wide transition-colors"
+              className="w-full bg-[#F7F7F4] border h-11 px-4 text-[13px] text-[#171712] outline-none tracking-wide transition-colors rounded-sm focus:border-[#1F4A38]/40"
+              style={{ borderColor: "#E7E3D8" }}
             />
           </div>
 
-          {/* Core Committal Controls Row */}
           <div className="flex gap-4 pt-2">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="flex-1 bg-transparent border border-white/[0.06] text-white hover:bg-white/[0.02] py-3 text-[10px] font-bold uppercase tracking-widest transition-colors"
+              className="flex-1 bg-white border text-[#4A4740] hover:bg-[#F7F7F4] py-3 text-[11px] font-semibold uppercase tracking-widest transition-colors rounded-sm"
+              style={{ borderColor: "#E7E3D8" }}
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving || !name.trim()}
-              className="flex-1 bg-[#D4AF37] hover:bg-[#EAD07B] disabled:bg-[#222222] disabled:text-[#555555] disabled:cursor-not-allowed text-[#0B0B0B] py-3 text-[10px] font-bold uppercase tracking-widest transition-colors flex items-center justify-center gap-2"
-              style={{ cursor: "pointer" }}
+              className="flex-1 bg-[#1F4A38] hover:bg-[#173829] disabled:opacity-50 disabled:cursor-not-allowed text-white py-3 text-[11px] font-semibold uppercase tracking-widest transition-colors flex items-center justify-center gap-2 rounded-sm"
             >
-              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : editData ? "Save Update" : "Inject Entry"}
+              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : editData ? "Save Changes" : "Add Category"}
             </button>
           </div>
-
         </form>
       </div>
     </div>

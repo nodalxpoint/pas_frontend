@@ -28,16 +28,16 @@ export default function DeliveredTable({
   };
 
   return (
-    <div className="bg-[#0D0D0D] border border-white/[0.04] p-8">
+    <div className="bg-[var(--color-surface)] border border-[var(--color-border)] p-8">
       {orders.length === 0 ? (
-        <div className="text-center py-16 text-[#5C5C5C] font-body text-xs uppercase tracking-widest">
+        <div className="text-center py-16 text-[var(--color-ink-faint)] font-body text-xs uppercase tracking-widest">
           No records: No fulfilled operational nodes archived in system memory.
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs font-body">
             <thead>
-              <tr className="border-b border-white/[0.04] text-[#5C5C5C] uppercase tracking-wider">
+              <tr className="border-b border-[var(--color-border)] text-[var(--color-ink-faint)] uppercase tracking-wider">
                 <th className="pb-4 font-semibold">Registry Token</th>
                 <th className="pb-4 font-semibold">Client Identity</th>
                 <th className="pb-4 font-semibold">Financial scale</th>
@@ -45,35 +45,35 @@ export default function DeliveredTable({
                 <th className="pb-4 text-right font-semibold">Status State</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.02]">
+            <tbody className="divide-y divide-[var(--color-border)]">
               {orders.map((o) => {
                 const trkKey = o.trckngKey || `TRK-DELV-${o.orderId}`;
                 return (
                   <tr
                     key={o.orderId}
                     onClick={() => router.push(`/admin/delivered/${o.orderId}`)}
-                    className="hover:bg-white/[0.01] transition-colors cursor-pointer group"
+                    className="hover:bg-[var(--color-surface-alt)] transition-colors cursor-pointer group"
                   >
-                    <td className="py-5 font-mono text-[#D4AF37]">#PAS-{o.orderId}</td>
+                    <td className="py-5 font-mono text-[var(--color-brass)]">#PAS-{o.orderId}</td>
                     <td className="py-5">
-                      <p className="text-[#E8E8E8] font-semibold">{o.name}</p>
-                      <p className="text-[10px] text-[#5C5C5C] mt-0.5">{parseDtOfOpsLabel(o.dtOfOps)}</p>
+                      <p className="text-[var(--color-ink)] font-semibold">{o.name}</p>
+                      <p className="text-[10px] text-[var(--color-ink-faint)] mt-0.5">{parseDtOfOpsLabel(o.dtOfOps)}</p>
                     </td>
-                    <td className="py-5 font-mono text-[#F8F6F2]">
+                    <td className="py-5 font-mono text-[var(--color-ink)]">
                       £{o.amount.toLocaleString("en-GB")}
                     </td>
                     <td className="py-5 font-mono">
                       <button
                         type="button"
                         onClick={(e) => onCopyKey(e, trkKey)}
-                        className="inline-flex items-center gap-2 px-2 py-1 bg-[#141414] border border-white/[0.04] text-[10px] text-[#888888] hover:text-[#D4AF37] transition-colors"
+                        className="inline-flex items-center gap-2 px-2 py-1 bg-[var(--color-surface-alt)] border border-[var(--color-border)] text-[10px] text-[var(--color-ink-faint)] hover:text-[var(--color-green)] transition-colors"
                       >
                         <span className="max-w-[120px] truncate">{trkKey}</span>
-                        {copiedKey === trkKey ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                        {copiedKey === trkKey ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
                       </button>
                     </td>
                     <td className="py-5 text-right">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[9px] font-bold tracking-widest uppercase border border-emerald-500/20 bg-emerald-500/5 text-emerald-500">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[9px] font-bold tracking-widest uppercase border border-emerald-600/25 bg-emerald-600/5 text-emerald-700">
                         <CheckCircle2 className="h-3 w-3" />
                         <span>{o.orderStatus || "DELIVERED"}</span>
                       </span>
@@ -88,22 +88,22 @@ export default function DeliveredTable({
 
       {/* Pagination controls */}
       {totalPages > 1 && (
-        <div className="flex justify-between items-center border-t border-white/[0.04] pt-6 mt-8">
-          <span className="text-[10px] uppercase tracking-widest text-[#5C5C5C]">
+        <div className="flex justify-between items-center border-t border-[var(--color-border)] pt-6 mt-8">
+          <span className="text-[10px] uppercase tracking-widest text-[var(--color-ink-faint)]">
             Node Index Matrix: {currentPage} / {totalPages} Pages
           </span>
           <div className="flex gap-2">
             <button
               disabled={currentPage === 1}
               onClick={() => onPageChange(currentPage - 1)}
-              className="p-2 bg-[#141414] border border-white/[0.06] text-[#888888] hover:text-[#D4AF37] disabled:opacity-20 transition-colors"
+              className="p-2 bg-[var(--color-surface-alt)] border border-[var(--color-border)] text-[var(--color-ink-faint)] hover:text-[var(--color-green)] disabled:opacity-30 transition-colors"
             >
               <ArrowLeft className="h-3 w-3" />
             </button>
             <button
               disabled={currentPage >= totalPages}
               onClick={() => onPageChange(currentPage + 1)}
-              className="p-2 bg-[#141414] border border-white/[0.06] text-[#888888] hover:text-[#D4AF37] disabled:opacity-20 transition-colors"
+              className="p-2 bg-[var(--color-surface-alt)] border border-[var(--color-border)] text-[var(--color-ink-faint)] hover:text-[var(--color-green)] disabled:opacity-30 transition-colors"
             >
               <ArrowRight className="h-3 w-3" />
             </button>

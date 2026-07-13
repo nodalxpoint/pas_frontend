@@ -97,14 +97,14 @@ export default function AdminDispatchedOrdersPage() {
     }
   };
 
-  if (loading) return <div className="min-h-screen bg-[#060606] flex items-center justify-center text-[#D4AF37]"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+  if (loading) return <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center text-[var(--color-green)]"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-[#060606] text-[#F8F6F2] p-6 md:p-12">
+    <div ref={containerRef} className="min-h-screen bg-[var(--color-bg)] text-[var(--color-ink)] p-6 md:p-12">
       
-      <div className="animate-dispatched-node border-b border-white/[0.04] pb-6 mb-10">
-        <span className="font-body text-[9px] uppercase tracking-[0.4em] text-[#D4AF37]">Logistics Pipeline</span>
-        <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#F8F6F2]">Dispatched Allocations</h1>
+      <div className="animate-dispatched-node border-b border-[var(--color-border)] pb-6 mb-10">
+        <span className="font-body text-[9px] uppercase tracking-[0.4em] text-[var(--color-green)]">Logistics Pipeline</span>
+        <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--color-ink)]">Dispatched Allocations</h1>
       </div>
 
       <DispatchedFilters
